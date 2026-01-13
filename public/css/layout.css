@@ -1,0 +1,191 @@
+/* layout.css — layout, header, hero, features, products grid, story and responsive rules */
+
+/* ===== Header ===== */
+header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+header img {
+  height: 40px;
+  display: block;
+  margin: 15px 0px;
+}
+
+/* ===== Hero ===== */
+.hero {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.hero-image {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
+.hero h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+.hero-text {
+  font-size: 15px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+/* ===== MARQUEE (side-to-side) ===== */
+.features {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  background: #d7b98a;
+  overflow: hidden;
+}
+
+.marquee {
+  width: 100%;
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: inline-flex;
+  width: max-content;
+  /* move side-to-side (alternate); adjust duration to change speed */
+  animation: marquee-swing 10s linear infinite alternate;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  padding: 16px 0;
+}
+
+.marquee-group span {
+  white-space: nowrap;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+@keyframes marquee-swing {
+  /* move the track from fully right to fully left (relative to its own width) */
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+@keyframes marquee-swing {
+  /* move the track from fully right to fully left (relative to its own width) */
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+} 
+
+/* ===== Products ===== */
+.products {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+
+.products h3 {
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+/* ===== Product Grid ===== */
+.product-grid {
+  display: grid;
+  gap: 16px;
+}
+
+/* Mobile (default) → 2 items */
+.product-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Tablet → 3 items */
+@media (min-width: 768px) {
+  .product-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Desktop → 4 items */
+@media (min-width: 1024px) {
+  .product-grid { grid-template-columns: repeat(4, 1fr); }
+
+  /* Hero split */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 64px;
+    text-align: left;
+    padding: 64px 16px;
+  }
+
+  .hero-image { margin-bottom: 0; max-height: 480px; }
+
+  .hero h2 { font-size: 36px; }
+
+  .hero-text { font-size: 16px; max-width: 420px; }
+
+  .primary-btn { width: fit-content; min-width: 160px; }
+
+  /* Story split */
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .story-image { height: 320px; }
+
+  .story p { font-size: 16px; }
+
+  .features span { font-size: 15px; }
+
+
+}
+
+/* ===== Story ===== */
+.story {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+
+.story-image {
+  height: 240px;
+  border-radius: 18px;
+  border: 1px solid #ddd;
+  margin-bottom: 24px;
+}
+
+.story h3 { font-size: 22px; margin-bottom: 12px; }
+
+.story p { font-size: 15px; color: #666; max-width: 800px; }
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  padding: 32px 0;
+  font-size: 13px;
+  color: #888;
+}

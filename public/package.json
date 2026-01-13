@@ -1,0 +1,11 @@
+{
+  "name": "namines-bakery",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "images": "node scripts/convert-images.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.32.0"
+  }
+}

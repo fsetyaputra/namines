@@ -1,0 +1,64 @@
+<!-- Shop Modal -->
+<div class="modal-overlay" id="shopModal">
+  <div class="modal">
+    <button class="modal-close" id="closeModal">✕</button>
+
+    <h3>Our products are available in your favorite marketplace.</h3>
+
+    <div class="modal-actions">
+      <a href="https://tokopedia.com/namines" class="modal-btn">Tokopedia</a>
+      <a href="https://vt.tiktok.com/ZS6UvgB5g/?page=Mall" class="modal-btn">TikTok Shop</a>
+      <a href="https://buyer.paxelmarket.co/seller/SLR2J6GKP?tab=product" class="modal-btn">Paxel Market</a>
+      <a href="https://shopee.co.id/naminesbakery" class="modal-btn">Shopee</a>
+      <a href="https://wa.me/message/MPM33OSVYQW6E1" class="modal-btn">WhatsApp Order</a>
+    </div>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="product-modal">
+
+    <button class="modal-close" id="closeProductModal">✕</button>
+
+    <!-- Product Image (media column) -->
+    <div class="product-modal-media">
+      <picture>
+        <source id="modalImageWebp" type="image/webp" srcset="">
+        <img
+          src="images/cookie1.jpg"
+          alt="Dark Chocolate Cookie"
+          class="product-modal-image"
+          id="modalImage"
+          loading="lazy"
+        />
+      </picture>
+
+      <!-- Modal badge overlaid on the image (shown when product has a badge) -->
+      <span id="modalBadge" class="product-badge product-badge--modal" style="display:none" aria-hidden="true"></span>
+    </div>
+
+    <!-- Aside: product info + extra image (will sit beside main image on desktop) -->
+    <div class="product-modal-aside">
+      <!-- Product Info -->
+      <div class="product-modal-content">
+        <h3 id="modalTitle">Dark Chocolate</h3>
+        <span class="product-type" id="modalType">Soft Cookie</span>
+
+        <p id="modalDescription">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+          Integer fringilla libero a turpis viverra vehicula.
+          Sed ac pellentesque ligula, ac pharetra justo.
+        </p>
+      </div>
+
+      <!-- Extra Image -->
+      <div class="product-modal-extra">
+          <picture>
+            <source id="modalExtraImageWebp" type="image/webp" srcset="">
+            <img id="modalExtraImage" src="" alt="Product details">
+          </picture>
+      </div>
+    </div>
+  </div>
+</div>
