@@ -9,16 +9,16 @@ header {
 }
 
 header img {
-  height: 40px;
+  height: 35px;
   display: block;
-  margin: 15px 0px;
+  margin: 10px 0px;
 }
 
 /* ===== Hero ===== */
 .hero {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 20px 16px 25px;
   text-align: center;
 }
 
@@ -31,12 +31,12 @@ header img {
 }
 
 .hero h2 {
-  font-size: 26px;
+  font-size: 36px;
   margin-bottom: 12px;
 }
 
 .hero-text {
-  font-size: 15px;
+  font-size: 16px;
   color: #666;
   margin-bottom: 20px;
 }
@@ -48,6 +48,9 @@ header img {
   margin-left: calc(-50vw + 50%);
   background: #d7b98a;
   overflow: hidden;
+  /* min-height: 70vh;        */
+  padding-top: 10px;      
+  padding-bottom: 10px;
 }
 
 .marquee {
@@ -58,8 +61,17 @@ header img {
 .marquee-track {
   display: inline-flex;
   width: max-content;
-  /* move side-to-side (alternate); adjust duration to change speed */
-  animation: marquee-swing 10s linear infinite alternate;
+  /* continuous leftward loop: duplicate content must be present in the DOM */
+  animation: marquee-loop 14s linear infinite;
+  will-change: transform;
+  animation-delay: 0s;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* pause on hover to improve accessibility */
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
 .marquee-group {
@@ -67,6 +79,7 @@ header img {
   align-items: center;
   gap: 80px;
   padding: 16px 0;
+  margin-inline-end: 80px; /* add spacing between repeated groups to avoid touching */
 }
 
 .marquee-group span {
@@ -77,37 +90,48 @@ header img {
   letter-spacing: 0.5px;
 }
 
-@keyframes marquee-swing {
-  /* move the track from fully right to fully left (relative to its own width) */
-  from { transform: translateX(100%); }
-  to { transform: translateX(-100%); }
+/* loop from 0 → -50% so the duplicated second half aligns seamlessly */
+@keyframes marquee-loop {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
 }
-
-@keyframes marquee-swing {
-  /* move the track from fully right to fully left (relative to its own width) */
-  from { transform: translateX(100%); }
-  to { transform: translateX(-100%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
-} 
 
 /* ===== Products ===== */
 .products {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 16px;
+  padding: 30px 16px;
 }
 
 .products h3 {
   font-size: 22px;
   margin-bottom: 20px;
 }
+
+/* Product card scroll animation */
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.product-card.scroll-animate {
+  animation: slideUp 1.2s ease-out forwards;
+}
+
+.product-card.scroll-animate:nth-child(1) { animation-delay: 0s; }
+.product-card.scroll-animate:nth-child(2) { animation-delay: 0.1s; }
+.product-card.scroll-animate:nth-child(3) { animation-delay: 0.2s; }
+.product-card.scroll-animate:nth-child(4) { animation-delay: 0.3s; }
+.product-card.scroll-animate:nth-child(5) { animation-delay: 0.4s; }
+.product-card.scroll-animate:nth-child(6) { animation-delay: 0.5s; }
 
 /* ===== Product Grid ===== */
 .product-grid {
@@ -168,7 +192,7 @@ header img {
 .story {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 16px;
+  padding: 10px 16px 48px 16px;
 }
 
 .story-image {

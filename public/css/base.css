@@ -11,12 +11,15 @@
 }
 
 .primary-btn {
-  padding: 14px 150px; /* slightly longer */
+  padding: 18px 150px; /* slightly longer */
   border-radius: 10px;
   border: none;
   background: #eee;
   font-size: 16px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  color: #222;
 }
 /* On small screens make the Shop button match the hero image width */
 @media (max-width: 767px) {
@@ -32,13 +35,15 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  padding: 14px;
+  padding: 18px;
   background: #f1f1f1;
   border-radius: 12px;
   text-decoration: none;
   color: #222;
   font-weight: 500;
   transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 .modal-btn:hover {

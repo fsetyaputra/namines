@@ -62,6 +62,10 @@ function initTabs() {
 
       grids.forEach(grid => {
         grid.style.display = grid.dataset.content === target ? 'grid' : 'none';
+        // animate products when tab becomes visible
+        if (grid.dataset.content === target && typeof animateProducts === 'function') {
+          animateProducts(grid);
+        }
       });
 
       updateIndicator(tab);
@@ -90,6 +94,35 @@ function initTabs() {
 /* =========================
    SHOP MODAL
 ========================= */
+
+/* =========================
+   MARQUEE
+========================= */
+function initMarquee() {
+  const marquees = document.querySelectorAll('.marquee');
+  marquees.forEach(container => {
+    const track = container.querySelector('.marquee-track');
+    if (!track) return;
+    const groups = track.querySelectorAll('.marquee-group');
+    if (groups.length === 0) return;
+
+    // ensure there are enough copies so the track's width is at least 2x the container width
+    // this makes translateX(-50%) shift by >= container width so there is no blank space
+    const firstGroup = groups[0];
+    const maxClones = 20;
+    let tries = 0;
+    while (track.scrollWidth < container.clientWidth * 2 && tries < maxClones) {
+      const clone = firstGroup.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      track.appendChild(clone);
+      tries++;
+    }
+
+    // force reflow to ensure proper animation calculation
+    void track.offsetWidth;
+  });
+}
+
 function initShopModal() {
   const shopBtn = document.getElementById("shopBtn");
   const shopModal = document.getElementById("shopModal");
@@ -120,95 +153,130 @@ function makeSrcset(basePath, ext) {
 }
 
 function initProductModal() {
-  const productModal = document.getElementById("productModal");
-  const closeBtn = document.getElementById("closeProductModal");
+  // Retry getting modal elements with a small delay to ensure they're loaded
+  const getModals = () => {
+    const productModal = document.getElementById("productModal");
+    const closeBtn = document.getElementById("closeProductModal");
+    const modalImage = document.getElementById("modalImage");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalType = document.getElementById("modalType");
+    const modalDescription = document.getElementById("modalDescription");
 
-  if (!productModal) return;
+    return { productModal, closeBtn, modalImage, modalTitle, modalType, modalDescription };
+  };
 
-  const modalImage = document.getElementById("modalImage");
-  const modalImageWebp = document.getElementById("modalImageWebp");
-  const modalExtraImage = document.getElementById("modalExtraImage");
-  const modalExtraImageWebp = document.getElementById("modalExtraImageWebp");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalType = document.getElementById("modalType");
-  const modalDescription = document.getElementById("modalDescription");
+  let retries = 0;
+  const maxRetries = 10;
 
-  document.addEventListener("click", e => {
-    const card = e.target.closest(".product-card");
-    if (!card) return;
+  const tryInit = () => {
+    const { productModal, closeBtn, modalImage, modalTitle, modalType, modalDescription } = getModals();
 
-    modalTitle.textContent = card.dataset.title;
-    modalType.textContent = card.dataset.type;
-    modalDescription.textContent = card.dataset.description;
-
-    // badge for modal (optional) — also add a variant class derived from the badge text
-    const modalBadge = document.getElementById('modalBadge');
-    if (modalBadge) {
-      const badgeText = card.dataset.badge || '';
-      if (badgeText) {
-        modalBadge.textContent = badgeText;
-        modalBadge.style.display = 'inline-block';
-        const key = badgeText.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        modalBadge.className = `product-badge product-badge--modal product-badge--${key}`;
+    if (!productModal || !closeBtn || !modalImage || !modalTitle || !modalType || !modalDescription) {
+      retries++;
+      if (retries < maxRetries) {
+        setTimeout(tryInit, 100);
+        return;
       } else {
-        modalBadge.style.display = 'none';
-        modalBadge.className = 'product-badge product-badge--modal';
+        console.warn('Product modal elements not found after retries');
+        return;
       }
     }
 
-    // set responsive srcset and webp source for modal image
-    if (modalImageWebp) modalImageWebp.srcset = makeSrcset(card.dataset.image, 'webp');
+    const modalImageWebp = document.getElementById("modalImageWebp");
+    const modalExtraImage = document.getElementById("modalExtraImage");
+    const modalExtraImageWebp = document.getElementById("modalExtraImageWebp");
+    const modalIngredients = document.getElementById("modalIngredients");
 
-    if (modalImage) {
-      // reset fade state then set src so load event triggers animation
-      modalImage.classList.remove('is-loaded');
-      // prefer eager loading for modal images so they appear when opened
-      modalImage.loading = 'eager';
-      modalImage.alt = card.dataset.title || modalImage.alt;
-      modalImage.src = card.dataset.image;
-      modalImage.srcset = makeSrcset(card.dataset.image, 'jpg');
-      const onLoadMain = () => modalImage.classList.add('is-loaded');
-      // if image already cached, the load event may not fire — handle that
-      if (modalImage.complete && modalImage.naturalWidth > 0) {
-        onLoadMain();
-      } else {
-        modalImage.addEventListener('load', onLoadMain, { once: true });
+    document.addEventListener("click", e => {
+      const card = e.target.closest(".product-card");
+      if (!card) return;
+
+      try {
+        modalTitle.textContent = card.dataset.title;
+        modalType.textContent = card.dataset.type;
+        modalDescription.textContent = card.dataset.description;
+
+        // Set ingredients
+        if (modalIngredients) {
+          modalIngredients.textContent = card.dataset.ingredients || 'Ingredients not available';
+        }
+
+        // badge for modal (optional) — also add a variant class derived from the badge text
+        const modalBadge = document.getElementById('modalBadge');
+        if (modalBadge) {
+          const badgeText = card.dataset.badge || '';
+          if (badgeText) {
+            modalBadge.textContent = badgeText;
+            modalBadge.style.display = 'inline-block';
+            const key = badgeText.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            modalBadge.className = `product-badge product-badge--modal product-badge--${key}`;
+          } else {
+            modalBadge.style.display = 'none';
+            modalBadge.className = 'product-badge product-badge--modal';
+          }
+        }
+
+        // set responsive srcset and webp source for modal image
+        if (modalImageWebp) modalImageWebp.srcset = makeSrcset(card.dataset.image, 'webp');
+
+        if (modalImage) {
+          // reset fade state then set src so load event triggers animation
+          modalImage.classList.remove('is-loaded');
+          // prefer eager loading for modal images so they appear when opened
+          modalImage.loading = 'eager';
+          modalImage.alt = card.dataset.title || modalImage.alt;
+          modalImage.src = card.dataset.image;
+          modalImage.srcset = makeSrcset(card.dataset.image, 'jpg');
+          const onLoadMain = () => modalImage.classList.add('is-loaded');
+          // if image already cached, the load event may not fire — handle that
+          if (modalImage.complete && modalImage.naturalWidth > 0) {
+            onLoadMain();
+          } else {
+            modalImage.addEventListener('load', onLoadMain, { once: true });
+          }
+        }
+
+        if (card.dataset.extraImage) {
+          if (modalExtraImageWebp) modalExtraImageWebp.srcset = makeSrcset(card.dataset.extraImage, 'webp');
+          modalExtraImage.classList.remove('is-loaded');
+          modalExtraImage.loading = 'eager';
+          modalExtraImage.alt = `${card.dataset.title} details` || modalExtraImage.alt;
+          modalExtraImage.src = card.dataset.extraImage;
+          modalExtraImage.srcset = makeSrcset(card.dataset.extraImage, 'jpg');
+          const onLoadExtra = () => modalExtraImage.classList.add('is-loaded');
+          if (modalExtraImage.complete && modalExtraImage.naturalWidth > 0) {
+            onLoadExtra();
+          } else {
+            modalExtraImage.addEventListener('load', onLoadExtra, { once: true });
+          }
+          modalExtraImage.parentElement.style.display = "block";
+        } else {
+          modalExtraImage.parentElement.style.display = "none";
+        }
+
+        productModal.style.display = "flex";
+        lockScroll();
+      } catch (err) {
+        console.error('Error opening product modal:', err);
       }
-    }
+    });
 
-    if (card.dataset.extraImage) {
-      if (modalExtraImageWebp) modalExtraImageWebp.srcset = makeSrcset(card.dataset.extraImage, 'webp');
-      modalExtraImage.classList.remove('is-loaded');
-      modalExtraImage.loading = 'eager';
-      modalExtraImage.alt = `${card.dataset.title} details` || modalExtraImage.alt;
-      modalExtraImage.src = card.dataset.extraImage;
-      modalExtraImage.srcset = makeSrcset(card.dataset.extraImage, 'jpg');
-      const onLoadExtra = () => modalExtraImage.classList.add('is-loaded');
-      if (modalExtraImage.complete && modalExtraImage.naturalWidth > 0) {
-        onLoadExtra();
-      } else {
-        modalExtraImage.addEventListener('load', onLoadExtra, { once: true });
-      }
-      modalExtraImage.parentElement.style.display = "block";
-    } else {
-      modalExtraImage.parentElement.style.display = "none";
-    }
-
-    productModal.style.display = "flex";
-    lockScroll();
-  });
-
-  closeBtn.addEventListener("click", () => {
-    productModal.style.display = "none";
-    unlockScroll();
-  });
-
-  productModal.addEventListener("click", e => {
-    if (e.target === productModal) {
+    closeBtn.addEventListener("click", () => {
       productModal.style.display = "none";
       unlockScroll();
-    }
-  });
+    });
+
+    productModal.addEventListener("click", e => {
+      if (e.target === productModal) {
+        productModal.style.display = "none";
+        unlockScroll();
+      }
+    });
+
+    console.log('Product modal initialized successfully');
+  };
+
+  tryInit();
 }
 
 /* =========================
@@ -243,11 +311,41 @@ function runInit() {
   initShopModal();
   initProductModal();
 
+  // ensure marquee content is duplicated enough to create a seamless loop
+  initMarquee();
+  // re-evaluate on resize (adds clones only if needed)
+  window.addEventListener('resize', initMarquee);
+
   // initialize image fade after products are rendered
   initImageFade();
 
-  const firstGrid = document.querySelector(".product-grid");
-  if (typeof animateProducts === 'function') animateProducts(firstGrid);
+  // animate products on scroll
+  document.querySelectorAll('.product-grid').forEach(grid => {
+    if (typeof animateProducts === 'function') animateProducts(grid);
+  });
+}
+
+/* =========================
+   SCROLL ANIMATIONS
+========================= */
+function animateProducts(grid) {
+  if (!grid) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('scroll-animate');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  grid.querySelectorAll('.product-card').forEach(card => {
+    observer.observe(card);
+  });
 }
 
 // If markup is already present (no partials), init on DOMContentLoaded

@@ -19,7 +19,7 @@
   width: 90%;
   max-width: 420px;
   border-radius: 18px;
-  padding: 24px;
+  padding: 14px;
   position: relative;
   text-align: center;
 }
@@ -28,7 +28,7 @@
 .modal-actions {
   display: flex;
   flex-direction: column;
-  gap: 12px; /* vertical spacing between buttons */
+  gap: 15px; /* vertical spacing between buttons */
   margin-top: 12px;
 }
 
@@ -40,17 +40,61 @@
   background: #eee;
   border: none;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  font-size: 18px;
+  width: 40px;
+  height: 40px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  color: #222;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 18px;
+}
+
+/* Product modal: override for fixed positioning relative to modal */
+.product-modal .modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 25;
+}
+
+/* Ensure close button sits above modal media on small screens */
+.modal-close {
+  z-index: 20;
+}
+
+/* Shop modal heading: align left and avoid overlap with close button */
+.modal h3 {
+  text-align: left;
+  margin: 0 0 25px 0;
+  padding-right: 64px; /* reserve space for the close button */
+  font-size: 22px;
+}
+
+@media (max-width: 420px) {
+  .modal h3 {
+    font-size: 24px;
+    padding-right: 56px;
+  }
+
+  .modal-close {
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
 }
 
 /* Product Modal */
 .product-modal {
   background: #fff;
   width: 92%;
-  max-width: 420px;
+  max-width: 920px;
   max-height: 90vh;
   border-radius: 24px;
   overflow: hidden;
@@ -68,8 +112,12 @@
 
 
 .product-modal-content { padding: 20px; }
-.product-modal-content h3 { font-size: 24px; margin-bottom: 4px; }
-.product-modal-content p { margin-top: 16px; font-size: 15px; line-height: 1.6; color: #333; }
+.product-modal-content h3 { font-size: 24px; }
+.product-modal-content p { margin-top: 10px; font-size: 15px; line-height: 1.2; color: #333; }
+
+.product-modal-details { margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
+.product-modal-details h4 { font-size: 13px; font-weight: 600; text-transform: uppercase; color: #666; letter-spacing: 0.3px; line-height: 1; margin-bottom: 0; }
+.product-modal-details p { font-size: 14px; color: #555; line-height: 1.4; margin: 0; }
 
 .product-modal-extra { padding: 0 20px 20px; }
 
@@ -110,16 +158,20 @@ body.modal-open { overflow: hidden; }
   .product-modal {
     flex-direction: row;
     max-width: 920px; /* wider modal on desktop */
+    height: 500px; /* fixed height */
     align-items: stretch;
+    overflow: hidden;
   }
 
-  /* media column: make image and aside equal-width columns */
+  /* media column: fixed height, no scroll */
   .product-modal-media {
-    flex: 1 1 50%;
+    flex: 0 0 50%;
     min-width: 280px;
     height: 100%;
+    min-height: 500px;
     overflow: hidden;
     display: block;
+    background: #f7f7f7;
   }
 
   .product-modal-image {
@@ -129,14 +181,17 @@ body.modal-open { overflow: hidden; }
     display: block;
   }
 
-  /* right column stacks content + extra image */
+  /* right column: scrollable with fixed height */
   .product-modal-aside {
-    flex: 1 1 50%;
+    flex: 0 1 50%;
     display: flex;
     flex-direction: column;
     padding: 24px;
     gap: 16px;
     justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
   }
 
   .product-modal-content { padding: 0; }
@@ -159,7 +214,7 @@ body.modal-open { overflow: hidden; }
 /* Product badge (card) */
 .product-badge {
   position: absolute;
-  top: 8px;
+  top: 14px;
   right: 8px;
   left: auto;
   transform: translateY(-6px);
@@ -192,15 +247,18 @@ body.modal-open { overflow: hidden; }
 .product-badge--best-seller { background: #b8862b; }
 .product-badge--favorite { background: #ff6b8a; }
 .product-badge--limited { background: #6b8af0; }
+.product-badge--sale { background: #d81111; }
+.product-badge--new-arrival { background: #067611; }
 
 /* Modal badge (overlay on top-right of the product image) */
 .product-badge--modal {
   display: none; /* hidden by default; shown when JS sets content */
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 14px;
+  left: 14px;
+  right: auto;
   transform: none;
-  background: #d7b98a;
+  /* background: #d7b98a; */
   color: #fff;
   padding: 6px 12px;
   border-radius: 9999px;
@@ -211,18 +269,18 @@ body.modal-open { overflow: hidden; }
 }
 
 @media (max-width: 420px) {
-  .product-badge--modal { font-size: 12px; padding: 5px 10px; top: 8px; right: 8px; }
+  .product-badge--modal { 
+  font-size: 12px; 
+  padding: 5px 10px; 
+  top: 14px; 
+  left: 14px; }
 }
 
 .product-card img {
   width: 100%;
   border-radius: 14px;
   margin-bottom: 10px;
-
-  /* start hidden for fade-in */
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 600ms ease, transform 600ms ease, box-shadow 300ms ease;
+  transition: box-shadow 300ms ease;
 }
 
 .product-card img.is-loaded {
@@ -262,28 +320,41 @@ body.modal-open { overflow: hidden; }
 .social-dots {
   display: flex;
   justify-content: center;
-  gap: 20px;
-  margin: 32px 0 16px;
+  align-items: center;
+  gap: 12px;
 }
 
 .social-dots a {
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #eee;
-  color: #555; /* use currentColor for SVG fill */
-  transition: all 0.3s ease;
+  color: #222;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-decoration: none;
+  transition: all 0.25s ease;
 }
 
 .social-dots a svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   display: block;
+}
+
+/* Stroke-based icons (Facebook, Instagram) */
+.social-dots a svg.stroke {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+/* Fill-based icons (Pinterest) */
+.social-dots a svg.fill {
   fill: currentColor;
-  transition: all 0.3s ease;
 }
 
 /* Force-fill common SVG shapes in case inline attributes or UA styles override fills */

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+# Crawl delay (optional, adjust as needed)
+Crawl-delay: 1
+
+# Sitemaps
+Sitemap: https://naminesbakery.com/sitemap.xml

@@ -1,7 +1,9 @@
 <!-- Shop Modal -->
 <div class="modal-overlay" id="shopModal">
   <div class="modal">
-    <button class="modal-close" id="closeModal">✕</button>
+    <button class="modal-close" id="closeModal" aria-label="Close">
+      <i class="fas fa-xmark"></i>
+    </button>
 
     <h3>Our products are available in your favorite marketplace.</h3>
 
@@ -19,7 +21,9 @@
 <div class="modal-overlay" id="productModal">
   <div class="product-modal">
 
-    <button class="modal-close" id="closeProductModal">✕</button>
+    <button class="modal-close" id="closeProductModal" aria-label="Close">
+      <i class="fas fa-xmark"></i>
+    </button>
 
     <!-- Product Image (media column) -->
     <div class="product-modal-media">
@@ -50,6 +54,12 @@
           Integer fringilla libero a turpis viverra vehicula.
           Sed ac pellentesque ligula, ac pharetra justo.
         </p>
+
+        <!-- Ingredients -->
+        <div class="product-modal-details">
+          <h4>Ingredients</h4>
+          <p id="modalIngredients">Flour, Butter, Chocolate, Sugar, Eggs, Vanilla</p>
+        </div>
       </div>
 
       <!-- Extra Image -->
