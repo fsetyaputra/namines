@@ -1,25 +1,25 @@
-/* styles.css — legacy entry that imports the new split files */
+/* styles.css — entry point that imports all CSS modules */
 @import url("reset.css");
 @import url("base.css");
 @import url("layout.css");
-@import url("components.css");
 
+/* === Components === */
+@import url("components/announcement-bar.css");
+@import url("components/cards.css"); /* Shared card styles */
+@import url("components/highlights.css");
+@import url("components/wholesale.css");
+@import url("components/modal.css");
+@import url("components/product-card.css");
+@import url("components/social.css");
 
+/* Keyframes can be moved to a general animations file or stay here */
+@keyframes pulse-subtle {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+@keyframes modal-dot-pill-fill {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}

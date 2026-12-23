@@ -1,73 +1,190 @@
 <!-- Shop Modal -->
-<div class="modal-overlay" id="shopModal">
+<div class="modal-overlay" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="shopModalTitle">
   <div class="modal">
     <button class="modal-close" id="closeModal" aria-label="Close">
-      <i class="fas fa-xmark"></i>
+      <svg
+        width="20"
+        height="20"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="rgba(0, 0, 0, 0.56)"
+      >
+        <path
+          d="M12.121 10l3.44-3.44a1.5 1.5 0 1 0-2.121-2.12L10 7.878l-3.44-3.44A1.5 1.5 0 1 0 4.44 6.56L7.878 10l-3.44 3.44a1.5 1.5 0 1 0 2.121 2.12L10 12.122l3.44 3.44a1.495 1.495 0 0 0 2.12 0 1.5 1.5 0 0 0 0-2.122L12.12 10z"
+        ></path>
+      </svg>
     </button>
-
-    <h3>Our products are available in your favorite marketplace.</h3>
-
+    <h3 id="shopModalTitle">Our products are available in your favorite marketplace.</h3>
     <div class="modal-actions">
-      <a href="https://tokopedia.com/namines" class="modal-btn">Tokopedia</a>
-      <a href="https://vt.tiktok.com/ZS6UvgB5g/?page=Mall" class="modal-btn">TikTok Shop</a>
-      <a href="https://buyer.paxelmarket.co/seller/SLR2J6GKP?tab=product" class="modal-btn">Paxel Market</a>
-      <a href="https://shopee.co.id/naminesbakery" class="modal-btn">Shopee</a>
-      <a href="https://wa.me/message/MPM33OSVYQW6E1" class="modal-btn">WhatsApp Order</a>
+      <a style="background-color: #42B549; color: #fff;" href="https://tokopedia.com/namines"class="modal-btn">Tokopedia</a>
+      <a style="background-color: #000000; color: #fff;" href="https://vt.tiktok.com/ZS6UvgB5g/?page=Mall" class="modal-btn">TikTok Shop</a>
+      <a style="background-color: #5F52A4; color: #fff;" href="https://buyer.paxelmarket.co/seller/SLR2J6GKP?tab=product"class="modal-btn">Paxel Market</a>
+      <a style="background-color: #FF6633; color: #fff;" href="https://shopee.co.id/naminesbakery" class="modal-btn">Shopee</a>
+      <a style="background-color: #eee; color: #24D366;" href="https://wa.me/message/MPM33OSVYQW6E1" class="modal-btn">WhatsApp Order</a>
     </div>
   </div>
 </div>
 
 <!-- Product Detail Modal -->
-<div class="modal-overlay" id="productModal">
+<div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
   <div class="product-modal">
-
     <button class="modal-close" id="closeProductModal" aria-label="Close">
-      <i class="fas fa-xmark"></i>
+      <svg
+        width="20"
+        height="20"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="rgba(0, 0, 0, 0.56)"
+      >
+        <path
+          d="M12.121 10l3.44-3.44a1.5 1.5 0 1 0-2.121-2.12L10 7.878l-3.44-3.44A1.5 1.5 0 1 0 4.44 6.56L7.878 10l-3.44 3.44a1.5 1.5 0 1 0 2.121 2.12L10 12.122l3.44 3.44a1.495 1.495 0 0 0 2.12 0 1.5 1.5 0 0 0 0-2.122L12.12 10z"
+        ></path>
+      </svg>
     </button>
 
     <!-- Product Image (media column) -->
     <div class="product-modal-media">
-      <picture>
-        <source id="modalImageWebp" type="image/webp" srcset="">
-        <img
-          src="images/cookie1.jpg"
-          alt="Dark Chocolate Cookie"
-          class="product-modal-image"
-          id="modalImage"
-          loading="lazy"
-        />
-      </picture>
-
-      <!-- Modal badge overlaid on the image (shown when product has a badge) -->
-      <span id="modalBadge" class="product-badge product-badge--modal" style="display:none" aria-hidden="true"></span>
+      <div class="modal-slider-container">
+        <div class="modal-slider-track" id="productModalTrack">
+          <!-- Images injected via JS -->
+        </div>
+      </div>
+      <button class="modal-nav modal-prev" id="productModalPrev" aria-label="Previous image">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="modal-nav modal-next" id="productModalNext" aria-label="Next image">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <div class="modal-dots" id="productModalDots"></div>
+      <span
+        id="modalBadge"
+        class="product-badge product-badge--modal"
+        style="display: none"
+        aria-hidden="true"
+      ></span>
     </div>
 
     <!-- Aside: product info + extra image (will sit beside main image on desktop) -->
     <div class="product-modal-aside">
       <!-- Product Info -->
       <div class="product-modal-content">
-        <h3 id="modalTitle">Dark Chocolate</h3>
-        <span class="product-type" id="modalType">Soft Cookie</span>
-
-        <p id="modalDescription">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          Integer fringilla libero a turpis viverra vehicula.
-          Sed ac pellentesque ligula, ac pharetra justo.
+        <h3 id="modalTitle">Product Title</h3>
+        <span class="product-type" id="modalType">Product Type</span>
+        <p class="product-modal-price" id="modalPrice">Rp 0</p>
+        <p id="modalDescription" class="product-modal-description">
+          Product description goes here.
         </p>
 
-        <!-- Ingredients -->
+        <!-- Size Section -->
+        <div class="product-modal-size" id="sizeSection">
+          <h4>Size</h4>
+          <div class="size-options"></div>
+        </div>
+
+        <!-- What's Inside Section -->
+        <div
+          class="product-modal-whats-inside"
+          id="whatsInsideSection"
+          style="display: none"
+        >
+          <h4>What's Inside</h4>
+          <div class="whats-inside-options"></div>
+        </div>
+
+        <!-- Ingredients Section -->
         <div class="product-modal-details">
           <h4>Ingredients</h4>
-          <p id="modalIngredients">Flour, Butter, Chocolate, Sugar, Eggs, Vanilla</p>
+          <p id="modalIngredients">Ingredients list here</p>
         </div>
       </div>
 
-      <!-- Extra Image -->
-      <div class="product-modal-extra">
-          <picture>
-            <source id="modalExtraImageWebp" type="image/webp" srcset="">
-            <img id="modalExtraImage" src="" alt="Product details">
-          </picture>
+      <!-- Related Products Section -->
+      <div class="product-modal-related" id="relatedProductsSection" style="display: none;">
+        <h4>You Might Also Like</h4>
+        <div class="related-products-grid" id="relatedProductsGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Highlights Modal -->
+<div class="modal-overlay" id="highlightsModal" role="dialog" aria-modal="true" aria-label="Highlights Gallery">
+  <div class="product-modal">
+    <button class="modal-close" id="closeHighlightsModal" aria-label="Close">
+      <svg
+        width="20"
+        height="20"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="rgba(0, 0, 0, 0.56)"
+      >
+        <path
+          d="M12.121 10l3.44-3.44a1.5 1.5 0 1 0-2.121-2.12L10 7.878l-3.44-3.44A1.5 1.5 0 1 0 4.44 6.56L7.878 10l-3.44 3.44a1.5 1.5 0 1 0 2.121 2.12L10 12.122l3.44 3.44a1.495 1.495 0 0 0 2.12 0 1.5 1.5 0 0 0 0-2.122L12.12 10z"
+        ></path>
+      </svg>
+    </button>
+
+    <!-- Image Gallery -->
+    <div class="product-modal-media" id="highlightsModalGallery">
+      <!-- Images injected via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Wholesale Modal -->
+<div class="modal-overlay" id="wholesaleModal" role="dialog" aria-modal="true" aria-labelledby="wholesaleModalTitle" aria-describedby="wholesaleModalDescription">
+  <div class="product-modal">
+    <button class="modal-close" id="closeWholesaleModal" aria-label="Close">
+      <svg
+        width="20"
+        height="20"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="rgba(0, 0, 0, 0.56)"
+      >
+        <path
+          d="M12.121 10l3.44-3.44a1.5 1.5 0 1 0-2.121-2.12L10 7.878l-3.44-3.44A1.5 1.5 0 1 0 4.44 6.56L7.878 10l-3.44 3.44a1.5 1.5 0 1 0 2.121 2.12L10 12.122l3.44 3.44a1.495 1.495 0 0 0 2.12 0 1.5 1.5 0 0 0 0-2.122L12.12 10z"
+        ></path>
+      </svg>
+    </button>
+
+    <!-- Image (media column) -->
+    <div class="product-modal-media">
+      <img id="wholesaleModalImage" alt="Wholesale" class="product-modal-image" />
+    </div>
+
+    <!-- Aside: content -->
+    <div class="product-modal-aside">
+      <div class="product-modal-content" style="text-align: center;">
+        <h3 id="wholesaleModalTitle">Wholesale</h3>
+        <p id="wholesaleModalSubtitle" style="font-size: 15px; color: #888; margin: 4px 0 12px;"></p>
+        <p id="wholesaleModalDescription" style="line-height: 1.4; margin: 0 0 20px;">
+          Interested in carrying our products? Contact us for wholesale pricing and information.
+        </p>
+        <a href="https://wa.me/message/MPM33OSVYQW6E1" target="_blank" class="primary-btn" style="display: block; width: 100%; text-decoration: none; text-align: center; box-sizing: border-box; padding: 18px 24px; margin-bottom: 30px;">Contact Us</a>
+
+        <h4 class="wholesale-faq-title">Frequently Asked Questions</h4>
+        
+        <div class="wholesale-faq">
+          <div class="faq-item">
+            <button class="faq-question">Minimum Order Quantity?</button>
+            <div class="faq-answer">
+              <p>Our MOQ starts at 20 units per flavor for wholesale partners.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">Shelf Life?</button>
+            <div class="faq-answer">
+              <p>Cookies stay fresh for 7 days at room temperature and 14 days refrigerated.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question">Shipping Coverage?</button>
+            <div class="faq-answer">
+              <p>We ship nationwide across Indonesia using Paxel and other cold-chain logistics.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

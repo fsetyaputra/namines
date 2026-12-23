@@ -1,5 +1,13 @@
 /* base.css — typography, buttons, and small utilities */
 
+h1, h2, h4, h5, h6 {
+  font-family: "Newsreader", serif;
+}
+
+h3 {
+  font-family: "Libre Franklin", sans-serif;
+}
+
 .logo {
   font-weight: 700;
   letter-spacing: 2px;
@@ -16,10 +24,25 @@
   border: none;
   background: #eee;
   font-size: 16px;
+  font-weight: 400;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   color: #222;
+  transition: all 200ms ease;
+}
+
+.primary-btn:hover {
+  background: #d7b98a;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+.primary-btn:active {
+  background: #b8862b;
+  transform: translateY(0);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 /* On small screens make the Shop button match the hero image width */
 @media (max-width: 767px) {
@@ -29,6 +52,24 @@
     box-sizing: border-box;
     max-width: none;
     margin-top: 12px;
+  }
+
+  .primary-btn:hover {
+    background: #eee;
+    color: #222;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .primary-btn:active {
+    background: #eee;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .primary-btn:focus {
+    background: #eee;
+    color: #222;
   }
 }
 .modal-btn {
@@ -41,34 +82,89 @@
   text-decoration: none;
   color: #222;
   font-weight: 500;
-  transition: background 0.2s;
+  transition: all 0.2s ease;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
 }
 
 .modal-btn:hover {
-  background: #e4e4e4;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  opacity: 0.9;
 }
 
 .product-type {
   color: #bbb;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* Tabs container: pill-shaped background with animated indicator */
+.tabs-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
 .tabs {
   position: relative;
   display: flex;
   gap: 14px;
   flex-wrap: nowrap; /* keep tabs on one line; allow horizontal scroll on small screens */
   align-items: center;
-  margin-bottom: 22px;
   padding: 8px 12px;
   border-radius: 9999px;
   background: #eee;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex: 1;
+  position: relative;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-nav {
+  background: #eee;
+  border: none;
+  width: auto;
+  max-width: 60px;
+  padding: 0 12px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #333;
+  transition: all 250ms ease;
+  flex-shrink: 0;
+  position: sticky;
+  z-index: 2;
+}
+
+.tabs-prev {
+  left: 0;
+}
+
+.tabs-next {
+  right: 0;
+}
+
+.tabs-nav:hover {
+  /* background: #d7b98a;
+  color: #fff; */
+}
+
+.tabs-nav.hidden {
+  opacity: 0;
+  pointer-events: none;
+  max-width: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 /* sliding pill indicator (moved via JS) */
@@ -100,10 +196,11 @@
   border-radius: 9999px;
   border: none;
   background: transparent; /* container/indicator provides the pill background */
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
   color: #2d2d2d;
   transition: color 180ms ease, transform 200ms ease, box-shadow 200ms ease;
+  font-weight: 500;
 }
 
 .tab.active {
@@ -111,6 +208,7 @@
   /* remove vertical shift; use scale + shadow to emphasize without moving baseline */
   transform: scale(1.05);
   box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+  
 }
 
 /* Hide the horizontal scrollbar where possible */

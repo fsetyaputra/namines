@@ -1,13 +1,25 @@
 <section class="products">
-  <h3>Discover our Products</h3>
+  <h2>Discover our Products</h2>
 
   <!-- Tabs -->
-  <div class="tabs">
-    <button class="tab active" data-tab="featured">Featured</button>
-    <button class="tab" data-tab="cookie">Cookie</button>
-    <button class="tab" data-tab="jar">Jar</button>
-    <button class="tab" data-tab="bundling">Bundling</button>
-    <button class="tab" data-tab="gift">Gift</button>
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button class="tabs-nav tabs-prev" aria-label="Scroll tabs left">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="tab active" data-tab="featured">Featured</button>
+      <button class="tab" data-tab="cookie">Cookie</button>
+      <button class="tab" data-tab="jar">Jar</button>
+      <button class="tab" data-tab="bundling">Bundling</button>
+      <button class="tab" data-tab="gift">Gift</button>
+      <button class="tabs-nav tabs-next" aria-label="Scroll tabs right">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M9 18l6-6-6-6" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Product grids for each tab -->

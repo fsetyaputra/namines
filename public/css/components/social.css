@@ -1,0 +1,58 @@
+/* Social Media Dots (SVG) */
+.social-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-dots a {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eee;
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.social-dots a svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.social-dots a svg.stroke {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.social-dots a svg.fill {
+  fill: currentColor;
+}
+
+.social-dots a svg path,
+.social-dots a svg circle,
+.social-dots a svg rect {
+  fill: currentColor !important;
+}
+
+.social-dots a:hover {
+  background: #d7b98a;
+  transform: scale(1.15);
+  color: #fff;
+}
+
+.social-dots a:hover svg {
+  fill: currentColor;
+}
+
+.social-emoji {
+  font-size: 16px;
+  line-height: 1;
+  display: inline-block;
+}

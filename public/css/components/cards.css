@@ -1,0 +1,22 @@
+/* Shared styles for card-like components (highlights, wholesale) */
+
+@media (hover: hover) {
+  .highlights-item:hover,  
+  .highlights-item:focus,  
+  .highlights-item:active,
+  .wholesale-item:hover,
+  .wholesale-item:focus,
+  .wholesale-item:active {
+    transform: translateY(-4px) scale(1.02) !important;
+    z-index: 5;
+  }
+
+  .highlights-item:hover picture img,  
+  .highlights-item:focus picture img,  
+  .highlights-item:active picture img,
+  .wholesale-item:hover picture img,
+  .wholesale-item:focus picture img,
+  .wholesale-item:active picture img {
+    transform: none;
+  }
+}

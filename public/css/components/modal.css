@@ -1,0 +1,626 @@
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px); /* Safari */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Modal Box */
+.modal {
+  background: #fff;
+  width: 90%;
+  max-width: 420px;
+  border-radius: 28px;
+  padding: 14px 14px 30px 14px;
+  position: relative;
+  text-align: center;
+}
+
+/* Modal actions (shop modal buttons) */
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 12px;
+}
+
+/* Close Button */
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #eee;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  color: #222;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 18px;
+  transition: all 200ms ease;
+  animation: pulse-subtle 2s infinite ease-in-out;
+}
+
+.modal-close:hover {
+  animation: none;
+  background: #ddd;
+  transform: scale(1.1);
+}
+
+.modal-close:active {
+  background: #ccc;
+  transform: scale(0.95);
+}
+
+/* Shop modal heading: align left and avoid overlap with close button */
+.modal h3 {
+  text-align: left;
+  margin: 11px 0 25px 0;
+  padding-right: 140px;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+@media (max-width: 420px) {
+  .modal h3 {
+    font-size: 24px;
+    padding-right: 86px;
+  }
+
+  .modal-close {
+    top: 20px;
+    right: 20px;
+    font-size: 24px;
+  }
+
+  .modal-close:active {
+    background: #999;
+    color: #fff;
+  }
+}
+
+/* Product Modal */
+.product-modal {
+  background: #fff;
+  width: 95%;
+  max-width: 920px;
+  max-height: 80vh;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Make close button sticky on mobile */
+.product-modal .modal-close {
+  position: sticky;
+  top: 20px;
+  align-self: flex-end;
+  margin-right: 20px;
+  margin-bottom: -36px;
+  right: auto;
+  background: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.product-modal-image,
+.product-modal-extra img {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.product-modal-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.product-modal-image.is-loaded {
+  opacity: 1;
+  transform: none;
+}
+
+.product-modal-media {
+  position: relative;
+}
+
+.product-modal-content {
+  padding: 20px;
+}
+
+.product-modal-content h3 {
+  font-size: 24px;
+  font-weight: 500;
+  font-family: 'Newsreader', serif;
+}
+
+.product-modal-content p {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.2;
+  color: #333;
+}
+
+.product-modal-description {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #333;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  transition: all 300ms ease;
+}
+
+.modal-slider-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+@media (min-width: 900px) {
+  .modal-slider-container {
+    aspect-ratio: auto;
+  }
+}
+
+.modal-slider-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.modal-slider-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+}
+
+.modal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(4px);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  color: #333;
+  user-select: none;
+}
+
+.modal-nav:hover {
+  background: rgba(255, 255, 255, 0.8);
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.modal-nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: translateY(-50%) scale(1);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+}
+
+.modal-prev { left: 16px; }
+.modal-next { right: 16px; }
+
+.modal-dots {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.modal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-dot.active {
+  width: 36px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.modal-dot:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.modal-dot.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 999px;
+  transform: translateX(-100%);
+  animation: modal-dot-pill-fill 4s linear forwards;
+}
+
+.modal-dots.dark-dots .modal-dot {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.modal-dots.dark-dots .modal-dot.active {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.modal-dots.dark-dots .modal-dot:hover {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.modal-dots.dark-dots .modal-dot.active::before {
+  background: #222;
+}
+
+.product-modal-description.expanded {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.show-more-link {
+  color: #d7b98a;
+  cursor: pointer;
+  font-weight: 400;
+  text-decoration: none;
+  transition: color 250ms ease;
+  display: inline;
+  white-space: nowrap;
+  margin-left: 0;
+}
+
+.show-more-link:hover {
+  color: #b8862b;
+}
+
+.product-modal-price {
+  font-weight: 600;
+  color: #333;
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.product-modal-details {
+  padding-top: 15px;
+}
+
+.product-modal-details h4,
+.product-modal-size h4,
+.product-modal-whats-inside h4,
+.product-modal-related h4 {
+  font-family: libre-franklin, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.product-modal-details p {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.product-modal-size,
+.product-modal-whats-inside {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+
+.size-options {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.size-option {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 9999px;
+  font-size: 13px;
+  color: #555;
+  background: #fff;
+  cursor: pointer;
+  user-select: none;
+  transition: all 250ms ease;
+}
+
+.size-option:hover {
+  border-color: #999;
+  background: #f5f5f5;
+}
+
+.size-option.active {
+  background: #333;
+  color: #fff;
+  border-color: #333;
+}
+
+.size-option strong {
+  font-weight: 600;
+}
+
+/* What's Inside Section */
+.whats-inside-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 0.3;
+}
+
+/* Related Products in Modal */
+.product-modal-related {
+  padding: 20px;
+  border-top: 1px solid #eee;
+}
+
+.related-products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Overrides for product-card inside modal to fit smaller space */
+.related-products-grid .product-card {
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.related-products-grid .product-card h4 {
+  font-size: 13px;
+  margin-top: 4px;
+  margin-bottom: 2px;
+  font-family: "Newsreader", serif;
+  font-weight: 500;
+}
+
+.related-products-grid .product-card p {
+  font-size: 11px;
+  font-family: "Libre Franklin", sans-serif;
+  font-weight: 400;
+}
+
+/* Highlights Modal Specifics */
+#highlightsModalGallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 20px;
+}
+
+.highlights-modal-figure {
+  margin: 0;
+}
+
+.highlights-modal-figure img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+  aspect-ratio: 1 / 1;
+}
+
+.highlights-modal-caption {
+  padding: 12px 4px 0;
+  color: #222;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.highlights-modal-subtitle {
+  padding: 2px 4px 0;
+  color: #666;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  line-height: 1.4;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Desktop: layout modal as two columns (main image + aside) */
+@media (min-width: 900px) {
+  .product-modal {
+    flex-direction: row;
+    max-width: 920px;
+    height: 500px;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .product-modal-media {
+    flex: 0 0 50%;
+    min-width: 280px;
+    height: 100%;
+    min-height: 500px;
+    overflow: hidden;
+    display: block;
+    background: #f7f7f7;
+  }
+
+  .product-modal-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .product-modal-aside {
+    flex: 0 1 50%;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 16px;
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+  }
+
+  .product-modal .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    margin: 0;
+  }
+
+  .product-modal-content {
+    padding: 0;
+  }
+
+  .product-modal-related {
+    padding: 20px 0 0;
+  }
+
+  #highlightsModal .product-modal-media {
+    overflow-y: hidden;
+    overflow-x: auto;
+    padding: 24px;
+    background: #fff; /* Override the gray background */
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  #highlightsModalGallery {
+    display: flex;
+    gap: 16px;
+    padding: 0;
+    height: 100%;
+  }
+  .highlights-modal-figure {
+    width: auto;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    aspect-ratio: 1 / 1;
+  }
+  .highlights-modal-figure img {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* Wholesale FAQ */
+.wholesale-faq-title {
+  text-align: left;
+  font-family: libre-franklin, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 30px 0 10px 0;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.wholesale-faq {
+  margin: 0 0 20px 0;
+  text-align: left;
+}
+
+.faq-item {
+  border-bottom: 1px solid #eee;
+}
+
+.faq-question {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 12px 0;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.faq-question:hover {
+  color: #000;
+}
+
+.faq-question::after {
+  content: '+';
+  font-size: 16px;
+  color: #888;
+  margin-left: 10px;
+}
+
+.faq-item.active .faq-question::after {
+  content: '−';
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.faq-answer p {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.faq-item.active .faq-answer {
+  max-height: 300px;
+}

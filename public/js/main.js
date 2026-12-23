@@ -9,11 +9,137 @@ function unlockScroll() {
   document.body.classList.remove("modal-open");
 }
 
-function closeOnBackdrop(modal) {
+/* =========================
+   SLIDER
+========================= */
+class Slider {
+  constructor(container) {
+    this.container = container;
+    this.isWholesale = container.classList.contains('wholesale-container');
+
+    const wrapperSelector = this.isWholesale ? '.wholesale-wrapper' : '.highlights-wrapper';
+    const itemSelector = this.isWholesale ? '.wholesale-item' : '.highlights-item';
+    const prevSelector = this.isWholesale ? '.wholesale-prev' : '.highlights-prev';
+    const nextSelector = this.isWholesale ? '.wholesale-next' : '.highlights-next';
+
+    this.wrapper = container.querySelector(wrapperSelector);
+    this.items = this.wrapper.querySelectorAll(itemSelector);
+    this.prevBtn = container.querySelector(prevSelector);
+    this.nextBtn = container.querySelector(nextSelector);
+
+    if (!this.prevBtn || !this.nextBtn || this.items.length === 0) return;
+
+    this.itemCount = this.items.length;
+    this.currentIndex = 0;
+
+    this.init();
+  }
+
+  init() {
+    this.updateButtonStates();
+    
+    // Delay binding to ensure layout is settled
+    setTimeout(() => {
+      this.bindEvents();
+    }, 100);
+  }
+
+  bindEvents() {
+    this.prevBtn.addEventListener('click', () => {
+      if (this.currentIndex > 0) this.scrollToItem(this.currentIndex - 1);
+      this.prevBtn.blur();
+    });
+
+    this.nextBtn.addEventListener('click', () => {
+      if (this.currentIndex < this.itemCount - 1) this.scrollToItem(this.currentIndex + 1);
+      this.nextBtn.blur();
+    });
+
+    let scrollTimeout;
+    this.wrapper.addEventListener('scroll', () => {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        this.updateCurrentItemFromScroll();
+      }, 50);
+    });
+  }
+
+  updateButtonStates() {
+    this.prevBtn.disabled = this.currentIndex === 0;
+    this.nextBtn.disabled = this.currentIndex === this.itemCount - 1;
+  }
+
+  scrollToItem(index) {
+    this.currentIndex = Math.max(0, Math.min(index, this.itemCount - 1));
+    const item = this.items[this.currentIndex];
+
+    // Check if we should align to start (desktop/wide) or center (mobile)
+    const isWide = this.wrapper.clientWidth > item.offsetWidth * 1.5;
+
+    if (isWide) {
+      // Align to start, subtracting the first item's offset to preserve initial padding/margin
+      this.wrapper.scrollLeft = item.offsetLeft - this.items[0].offsetLeft;
+    } else {
+      const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+      const visibleCenter = this.wrapper.clientWidth / 2;
+      this.wrapper.scrollLeft = itemCenter - visibleCenter;
+    }
+
+    this.updateButtonStates();
+  }
+
+  updateCurrentItemFromScroll() {
+    // If scrolled to start, force index 0.
+    if (this.wrapper.scrollLeft <= 5) {
+      this.currentIndex = 0;
+      this.updateButtonStates();
+      return;
+    }
+
+    const firstItem = this.items[0];
+    const isWide = this.wrapper.clientWidth > (firstItem ? firstItem.offsetWidth * 1.5 : 500);
+    const wrapperRect = this.wrapper.getBoundingClientRect();
+    
+    const targetPoint = isWide 
+      ? wrapperRect.left + (firstItem ? firstItem.offsetLeft : 0)
+      : wrapperRect.left + wrapperRect.width / 2;
+
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    this.items.forEach((item, index) => {
+      const itemRect = item.getBoundingClientRect();
+      const pointToCompare = isWide ? itemRect.left : (itemRect.left + itemRect.width / 2);
+      const distance = Math.abs(pointToCompare - targetPoint);
+
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    this.currentIndex = closestIndex;
+    this.updateButtonStates();
+
+    const isAtEnd = this.wrapper.scrollLeft + this.wrapper.clientWidth >= this.wrapper.scrollWidth - 5;
+    if (isAtEnd) this.nextBtn.disabled = true;
+  }
+}
+
+function initSlider() {
+  const containers = document.querySelectorAll('.highlights-container, .wholesale-container');
+  containers.forEach(container => new Slider(container));
+}
+
+function closeOnBackdrop(modal, closeCallback) {
   modal.addEventListener("click", e => {
     if (e.target === modal) {
-      modal.style.display = "none";
-      unlockScroll();
+      if (closeCallback) {
+        closeCallback();
+      } else {
+        modal.style.display = "none";
+        unlockScroll();
+      }
     }
   });
 }
@@ -49,10 +175,6 @@ function initTabs() {
     indicator.style.transform = `translateX(${left}px)`;
   }
 
-  // init indicator on first run
-  const initialActive = tabsContainer.querySelector('.tab.active') || tabs[0];
-  if (initialActive) updateIndicator(initialActive);
-
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.tab;
@@ -77,23 +199,46 @@ function initTabs() {
       const visibleRight = visibleLeft + tabsContainer.clientWidth;
       if (tabOffsetLeft < visibleLeft) tabsContainer.scrollTo({ left: tabOffsetLeft - 12, behavior: 'smooth' });
       if (tabOffsetRight > visibleRight) tabsContainer.scrollTo({ left: tabOffsetRight - tabsContainer.clientWidth + 12, behavior: 'smooth' });
+      // Center the active tab
+      const tabCenter = tab.offsetLeft + (tab.offsetWidth / 2);
+      const containerCenter = tabsContainer.clientWidth / 2;
+      
+      tabsContainer.scrollTo({ 
+        left: tabCenter - containerCenter, 
+        behavior: 'smooth' 
+      });
     });
   });
 
-  // recalc on resize and on scroll
-  window.addEventListener('resize', () => {
+  // recalc indicator on resize and scroll
+  const updateActiveIndicator = () => {
     const active = tabsContainer.querySelector('.tab.active') || tabs[0];
     if (active) updateIndicator(active);
-  });
-  tabsContainer.addEventListener('scroll', () => {
-    const active = tabsContainer.querySelector('.tab.active') || tabs[0];
-    if (active) updateIndicator(active);
-  });
-}
+  };
+  
+  window.addEventListener('resize', updateActiveIndicator);
+  tabsContainer.addEventListener('scroll', updateActiveIndicator);
 
-/* =========================
-   SHOP MODAL
-========================= */
+  // Remove tabs navigation buttons if they exist
+  const tabsWrapper = document.querySelector('.tabs-wrapper');
+  if (tabsWrapper) {
+    const prevBtn = tabsWrapper.querySelector('.tabs-prev');
+    const nextBtn = tabsWrapper.querySelector('.tabs-next');
+    if (prevBtn) prevBtn.remove();
+    if (nextBtn) nextBtn.remove();
+  }
+
+  // Defer the initial indicator positioning until after the first layout and paint.
+  // This prevents misalignment when elements like navigation buttons are hidden,
+  // causing the tab container to shift.
+  setTimeout(() => {
+    updateActiveIndicator();
+    // A second update after a delay accounts for late-settling layout shifts, like from web fonts.
+    setTimeout(() => {
+      updateActiveIndicator();
+    }, 150);
+  }, 0);
+}
 
 /* =========================
    MARQUEE
@@ -128,162 +273,121 @@ function initShopModal() {
   const shopModal = document.getElementById("shopModal");
   const closeBtn = document.getElementById("closeModal");
 
-  if (!shopBtn || !shopModal) return;
+  if (!shopBtn || !shopModal) {
+    console.warn('Shop modal elements not found. Retrying in 100ms...');
+    setTimeout(initShopModal, 100);
+    return;
+  }
+  
+  const closeModal = () => {
+    shopModal.style.display = "none";
+    unlockScroll();
+  };
 
   shopBtn.addEventListener("click", () => {
     shopModal.style.display = "flex";
+    const inner = shopModal.querySelector('.modal');
+    if (inner) inner.scrollTop = 0;
     lockScroll();
   });
 
-  closeBtn.addEventListener("click", () => {
-    shopModal.style.display = "none";
-    unlockScroll();
-  });
+  closeBtn.addEventListener("click", closeModal);
 
-  closeOnBackdrop(shopModal);
+  closeOnBackdrop(shopModal, closeModal);
 }
 
 /* =========================
-   PRODUCT MODAL
+   SHOW MORE
 ========================= */
-function makeSrcset(basePath, ext) {
-  const base = basePath.replace(/\.[^.]+$/, '');
-  const sizes = [320, 640, 1024];
-  return sizes.map(w => `${base}-${w}.${ext} ${w}w`).join(', ');
-}
+function initShowMore() {
+  const grids = document.querySelectorAll('.product-grid');
+  
+  grids.forEach(grid => {
+    // Prevent duplicate initialization
+    if (grid.querySelector('.show-more-container')) return;
 
-function initProductModal() {
-  // Retry getting modal elements with a small delay to ensure they're loaded
-  const getModals = () => {
-    const productModal = document.getElementById("productModal");
-    const closeBtn = document.getElementById("closeProductModal");
-    const modalImage = document.getElementById("modalImage");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalType = document.getElementById("modalType");
-    const modalDescription = document.getElementById("modalDescription");
+    const items = Array.from(grid.querySelectorAll('.product-card'));
+    if (items.length === 0) return;
 
-    return { productModal, closeBtn, modalImage, modalTitle, modalType, modalDescription };
-  };
+    // Create button container
+    const btnContainer = document.createElement('div');
+    btnContainer.className = 'show-more-container';
+    btnContainer.style.gridColumn = '1 / -1';
+    btnContainer.style.textAlign = 'center';
+    btnContainer.style.marginTop = '30px';
+    btnContainer.style.display = 'none';
 
-  let retries = 0;
-  const maxRetries = 10;
+    const btn = document.createElement('button');
+    btn.textContent = 'Show more';
+    btn.className = 'primary-btn';
+    btn.style.padding = '12px 48px';
+    btn.style.minWidth = 'auto';
+    
+    btnContainer.appendChild(btn);
+    grid.appendChild(btnContainer);
 
-  const tryInit = () => {
-    const { productModal, closeBtn, modalImage, modalTitle, modalType, modalDescription } = getModals();
+    let isExpanded = false;
 
-    if (!productModal || !closeBtn || !modalImage || !modalTitle || !modalType || !modalDescription) {
-      retries++;
-      if (retries < maxRetries) {
-        setTimeout(tryInit, 100);
+    const updateVisibility = () => {
+      if (isExpanded) {
+        items.forEach(item => item.style.display = '');
+        btnContainer.style.display = 'none';
         return;
+      }
+
+      const isMobile = window.innerWidth < 768;
+      const limit = isMobile ? 6 : 8;
+
+      if (items.length <= limit) {
+        items.forEach(item => item.style.display = '');
+        btnContainer.style.display = 'none';
       } else {
-        console.warn('Product modal elements not found after retries');
-        return;
+        items.forEach((item, index) => {
+          item.style.display = index < limit ? '' : 'none';
+        });
+        btnContainer.style.display = 'block';
       }
-    }
+    };
 
-    const modalImageWebp = document.getElementById("modalImageWebp");
-    const modalExtraImage = document.getElementById("modalExtraImage");
-    const modalExtraImageWebp = document.getElementById("modalExtraImageWebp");
-    const modalIngredients = document.getElementById("modalIngredients");
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      isExpanded = true;
 
-    document.addEventListener("click", e => {
-      const card = e.target.closest(".product-card");
-      if (!card) return;
+      const isMobile = window.innerWidth < 768;
+      const limit = isMobile ? 6 : 8;
 
-      try {
-        modalTitle.textContent = card.dataset.title;
-        modalType.textContent = card.dataset.type;
-        modalDescription.textContent = card.dataset.description;
-
-        // Set ingredients
-        if (modalIngredients) {
-          modalIngredients.textContent = card.dataset.ingredients || 'Ingredients not available';
+      items.forEach((item, index) => {
+        if (index >= limit) {
+          item.style.animationDelay = `${(index - limit) * 0.2}s`;
         }
+      });
 
-        // badge for modal (optional) — also add a variant class derived from the badge text
-        const modalBadge = document.getElementById('modalBadge');
-        if (modalBadge) {
-          const badgeText = card.dataset.badge || '';
-          if (badgeText) {
-            modalBadge.textContent = badgeText;
-            modalBadge.style.display = 'inline-block';
-            const key = badgeText.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-            modalBadge.className = `product-badge product-badge--modal product-badge--${key}`;
-          } else {
-            modalBadge.style.display = 'none';
-            modalBadge.className = 'product-badge product-badge--modal';
-          }
-        }
-
-        // set responsive srcset and webp source for modal image
-        if (modalImageWebp) modalImageWebp.srcset = makeSrcset(card.dataset.image, 'webp');
-
-        if (modalImage) {
-          // reset fade state then set src so load event triggers animation
-          modalImage.classList.remove('is-loaded');
-          // prefer eager loading for modal images so they appear when opened
-          modalImage.loading = 'eager';
-          modalImage.alt = card.dataset.title || modalImage.alt;
-          modalImage.src = card.dataset.image;
-          modalImage.srcset = makeSrcset(card.dataset.image, 'jpg');
-          const onLoadMain = () => modalImage.classList.add('is-loaded');
-          // if image already cached, the load event may not fire — handle that
-          if (modalImage.complete && modalImage.naturalWidth > 0) {
-            onLoadMain();
-          } else {
-            modalImage.addEventListener('load', onLoadMain, { once: true });
-          }
-        }
-
-        if (card.dataset.extraImage) {
-          if (modalExtraImageWebp) modalExtraImageWebp.srcset = makeSrcset(card.dataset.extraImage, 'webp');
-          modalExtraImage.classList.remove('is-loaded');
-          modalExtraImage.loading = 'eager';
-          modalExtraImage.alt = `${card.dataset.title} details` || modalExtraImage.alt;
-          modalExtraImage.src = card.dataset.extraImage;
-          modalExtraImage.srcset = makeSrcset(card.dataset.extraImage, 'jpg');
-          const onLoadExtra = () => modalExtraImage.classList.add('is-loaded');
-          if (modalExtraImage.complete && modalExtraImage.naturalWidth > 0) {
-            onLoadExtra();
-          } else {
-            modalExtraImage.addEventListener('load', onLoadExtra, { once: true });
-          }
-          modalExtraImage.parentElement.style.display = "block";
-        } else {
-          modalExtraImage.parentElement.style.display = "none";
-        }
-
-        productModal.style.display = "flex";
-        lockScroll();
-      } catch (err) {
-        console.error('Error opening product modal:', err);
-      }
+      updateVisibility();
     });
 
-    closeBtn.addEventListener("click", () => {
-      productModal.style.display = "none";
-      unlockScroll();
-    });
+    // Attach update function to grid for resize handler
+    grid._updateShowMore = updateVisibility;
+    
+    // Initial run
+    updateVisibility();
+  });
 
-    productModal.addEventListener("click", e => {
-      if (e.target === productModal) {
-        productModal.style.display = "none";
-        unlockScroll();
-      }
-    });
-
-    console.log('Product modal initialized successfully');
-  };
-
-  tryInit();
+  // Global resize handler
+  if (!window._showMoreResizeHandler) {
+    window._showMoreResizeHandler = () => {
+      document.querySelectorAll('.product-grid').forEach(grid => {
+        if (grid._updateShowMore) grid._updateShowMore();
+      });
+    };
+    window.addEventListener('resize', window._showMoreResizeHandler);
+  }
 }
 
 /* =========================
    INIT
 ========================= */
 function initImageFade() {
-  const imgs = document.querySelectorAll('.product-card img, .hero-image, .product-modal-image, .product-modal-extra img');
+  const imgs = document.querySelectorAll('.product-card img, .hero-image, .product-modal-image');
 
   imgs.forEach(img => {
     // If already loaded (cache), mark immediately
@@ -306,10 +410,72 @@ function runInit() {
   if (window.__siteInitialized) return;
   window.__siteInitialized = true;
 
-  renderProducts();
+  // Render products first, before initializing modal
+  if (typeof renderProducts === 'function') {
+    renderProducts();
+  }
+
+  if (typeof renderSliders === 'function') {
+    renderSliders();
+  }
+  
   initTabs();
-  initShopModal();
-  initProductModal();
+  
+  // Only initialize modals if their elements exist on the page
+  if (document.getElementById("shopBtn")) initShopModal();
+  
+  if (document.getElementById("productModal") && typeof ProductModal === 'function') {
+    const productModalInstance = new ProductModal(document.getElementById("productModal"));
+    document.addEventListener("click", (e) => {
+      const card = e.target.closest(".product-card:not(.related-product-card)");
+      if (card) {
+        e.preventDefault();
+        productModalInstance.open(card.dataset);
+      }
+    });
+  }
+
+  if (document.getElementById("highlightsModal") && typeof HighlightsModal === 'function') {
+    const highlightsModalInstance = new HighlightsModal(document.getElementById("highlightsModal"));
+    document.addEventListener("click", (e) => {
+      const sliderItem = e.target.closest("[data-highlights-item]");
+      if (!sliderItem) return;
+
+      const wrapper = sliderItem.closest('.highlights-wrapper');
+      let index = 0;
+      if (wrapper) {
+        const items = Array.from(wrapper.querySelectorAll('[data-highlights-item]'));
+        index = items.indexOf(sliderItem);
+      }
+
+      const data = (typeof HIGHLIGHTS_ITEMS !== 'undefined') ? HIGHLIGHTS_ITEMS[index] : {};
+      const fallbackImg = sliderItem.querySelector('img')?.src;
+      highlightsModalInstance.open(data, fallbackImg);
+    });
+  }
+
+  if (document.getElementById("wholesaleModal") && typeof WholesaleModal === 'function') {
+    const wholesaleModalInstance = new WholesaleModal(document.getElementById("wholesaleModal"));
+    document.addEventListener("click", (e) => {
+      const sliderItem = e.target.closest(".wholesale-section [data-wholesale-item]");
+      if (!sliderItem) return;
+
+      const wrapper = sliderItem.closest('.wholesale-wrapper');
+      let index = 0;
+      if (wrapper) {
+        const items = Array.from(wrapper.querySelectorAll('[data-wholesale-item]'));
+        index = items.indexOf(sliderItem);
+      }
+
+      const data = (typeof WHOLESALE_ITEMS !== 'undefined') ? WHOLESALE_ITEMS[index] : {};
+      const fallbackTitle = sliderItem.querySelector("h3")?.textContent || "Wholesale Product";
+      const fallbackImg = sliderItem.querySelector('img')?.src;
+      wholesaleModalInstance.open(data, fallbackTitle, fallbackImg);
+    });
+  }
+  
+  initSlider();
+  initShowMore();
 
   // ensure marquee content is duplicated enough to create a seamless loop
   initMarquee();
@@ -319,10 +485,14 @@ function runInit() {
   // initialize image fade after products are rendered
   initImageFade();
 
+  initParallax();
+
   // animate products on scroll
   document.querySelectorAll('.product-grid').forEach(grid => {
     if (typeof animateProducts === 'function') animateProducts(grid);
   });
+
+  initSectionAnimations();
 }
 
 /* =========================
@@ -348,9 +518,79 @@ function animateProducts(grid) {
   });
 }
 
+function initSectionAnimations() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const target = entry.target;
+
+        // If target is a wrapper, animate its children
+        if (target.classList.contains('highlights-wrapper') || target.classList.contains('wholesale-wrapper')) {
+          Array.from(target.children).forEach(child => {
+            child.classList.add('scroll-animate');
+            child.addEventListener('animationend', () => {
+              child.classList.remove('scroll-animate');
+            }, { once: true });
+          });
+        } else {
+          target.classList.add('scroll-animate');
+          
+          // Remove class after animation to prevent conflict with hover effects
+          target.addEventListener('animationend', () => {
+            target.classList.remove('scroll-animate');
+          }, { once: true });
+        }
+
+        observer.unobserve(target);
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    Array.from(hero.children).forEach(child => observer.observe(child));
+  }
+
+  const story = document.querySelector('.story');
+  if (story) {
+    Array.from(story.children).forEach(child => observer.observe(child));
+  }
+
+  // Highlights and Wholesale wrappers
+  document.querySelectorAll('.highlights-wrapper, .wholesale-wrapper').forEach(wrapper => {
+    observer.observe(wrapper);
+  });
+}
+
+/* =========================
+   PARALLAX
+========================= */
+function initParallax() {
+  const heroImage = document.querySelector('.hero-image');
+  if (!heroImage) return;
+
+  window.addEventListener('scroll', () => {
+    if (window.innerWidth >= 768) {
+      const scrolled = window.scrollY;
+      // Move image down at 20% of scroll speed
+      if (scrolled < 1200) {
+        heroImage.style.transform = `translateY(${scrolled * 0.2}px)`;
+      }
+    } else {
+      heroImage.style.transform = 'none';
+    }
+  });
+}
+
 // If markup is already present (no partials), init on DOMContentLoaded
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.querySelector('.product-grid')) runInit();
+  // Always try to render products if data is available
+  if (typeof PRODUCTS !== 'undefined' && window.renderProducts) {
+    renderProducts();
+  }
 });
 
 // When includes are loaded, initialize

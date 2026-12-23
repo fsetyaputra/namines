@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="img/icon.png" />
+  <link rel="icon" type="image/svg+xml" href="images/logos.svg" />
 
   <title>Namines Quality Baked Goods | Fresh Cookies & Jars</title>
   <meta name="description" content="Discover Namines Bakery's premium soft cookies, cookie jars, and gift bundles. Homemade recipe, no artificial preservatives, shipped same-day.">
@@ -59,29 +59,37 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVJkEZSMUkrQ6osY3XAIZ+6BCSF8UNTbkg5PsySwWMSJbA4x4GsiMZlZ939SP+S8a36+ipRQnpjA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Libre+Franklin:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/reset.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/components.css" />
 </head>
 
 <body>
   <!-- Include: Modals -->
   <div data-include="includes/modals.html"></div> 
+  <!-- Include: Announcement -->
+  <div data-include="includes/announcement.html"></div>
+
   <!-- Include: Header -->
   <div data-include="includes/header.html"></div>
 
   <!-- Include: Hero -->
   <div data-include="includes/hero.html"></div>
 
-  <!-- Include: Features -->
-  <div data-include="includes/features.html"></div> 
+  <!-- Include: Banner -->
+  <div data-include="includes/banner.html"></div> 
 
   <!-- Include: Products -->
   <div data-include="includes/products.html"></div>
 
+  <!-- Include: Highlights -->
+  <div data-include="includes/highlights.html"></div>
+
+    <!-- Include: Wholesale -->
+  <div data-include="includes/wholesale.html"></div>
 
   <!-- Include: Story -->
   <div data-include="includes/story.html"></div>
@@ -93,12 +101,24 @@
   <!-- Include: Footer -->
   <div data-include="includes/footer.html"></div>
 
-  <!-- loader for HTML partials -->
-  <script src="js/includes.js" defer></script>
-
+  <!-- Data files must load first -->
+  <script src="data/cookies.js"></script>
+  <script src="data/jars.js"></script>
+  <script src="data/bundles.js"></script>
+  <script src="data/gifts.js"></script>
   <script src="data/products.js"></script>
+  <script src="data/highlights.js"></script>
+  <script src="data/wholesale.js"></script>
+  
+  <!-- Then renderers and main logic -->
   <script src="js/renderProducts.js"></script>
-  <script src="js/main.js"></script> 
+  <script src="js/ProductModal.js"></script>
+  <script src="js/HighlightsModal.js"></script>
+  <script src="js/WholesaleModal.js"></script>
+  <script src="js/main.js"></script>
+  
+  <!-- Finally the HTML partial loader -->
+  <script src="js/includes.js" defer></script> 
 
 
 </body>

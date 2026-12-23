@@ -1,0 +1,124 @@
+/* Product Card */
+.product-card {
+  position: relative;
+  background: #f6f6f6;
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.product-card img {
+  width: 100%;
+  /* border-radius: 14px; */
+  margin-bottom: 10px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 600ms ease, transform 600ms ease, box-shadow 300ms ease;
+}
+
+.product-card img.is-loaded {
+  opacity: 1;
+  transform: none;
+}
+
+.product-card h4 {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.product-card p {
+  font-size: 14px;
+  font-weight: 400;
+  color: #888;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(215, 185, 138, 0.35);
+}
+
+.product-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Product badge (card) */
+.product-badge {
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  left: auto;
+  transform: translateY(-6px);
+  background: #d7b98a;
+  color: #fff;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 9999px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  z-index: 2;
+  letter-spacing: 0.2px;
+}
+
+.product-badge::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: rotate(45deg);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+  border-bottom-left-radius: 2px;
+}
+
+/* Badge color variants */
+.product-badge--best-seller {
+  background: #b8862b;
+}
+
+.product-badge--favorite {
+  background: #ff6b8a;
+}
+
+.product-badge--limited {
+  background: #6b8af0;
+}
+
+.product-badge--sale {
+  background: #d81111;
+}
+
+.product-badge--new-arrival {
+  background: #067611;
+}
+
+/* Modal badge (overlay on top-right of the product image) */
+.product-badge--modal {
+  display: none;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: auto;
+  transform: none;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 13px;
+  z-index: 6;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+@media (max-width: 420px) {
+  .product-badge--modal {
+    font-size: 12px;
+    padding: 5px 10px;
+    top: 14px;
+    left: 14px;
+  }
+}

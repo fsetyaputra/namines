@@ -1,0 +1,14 @@
+/* Announcement Bar */
+.announcement-bar {
+  background: #4A3932;
+  padding: 10px 16px;
+  text-align: center;
+}
+
+.announcement-bar p {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  font-family: "Newsreader", serif;
+}
